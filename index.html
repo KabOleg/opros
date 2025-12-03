@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос из 5 вопросов</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            width: 20%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-number {
+            color: #3498db;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #e9f7fe;
+            border-color: #3498db;
+        }
+        
+        .option.selected {
+            background-color: #d6eaf8;
+            border-color: #3498db;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .option input {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 14px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #prevBtn {
+            background-color: #7f8c8d;
+        }
+        
+        #prevBtn:hover:not(:disabled) {
+            background-color: #6c7b7d;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-container h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .result-container p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        .answers-summary {
+            text-align: left;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .answer-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .answer-item:last-child {
+            border-bottom: none;
+        }
+        
+        .restart-btn {
+            margin-top: 30px;
+            background-color: #2ecc71;
+        }
+        
+        .restart-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            
+            .button-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Опрос: Ваши предпочтения</h1>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Вопрос 1 из 5</div>
+        </div>
+        
+        <!-- Вопрос 1 -->
+        <div class="question-container active" id="question1">
+            <div class="question-number">Вопрос 1</div>
+            <div class="question-text">Какой жанр фильмов вы предпочитаете?</div>
+            <div class="options">
+                <label class="option">
+                    <input type="radio" name="q1" value="comedy">
+                    <span>Комедия</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="drama">
+                    <span>Драма</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="action">
+                    <span>Боевик</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="fantasy">
+                    <span>Фэнтези</span>
+                </label>
+            </div>
+            <div class="button-container">
+                <button id="prevBtn" disabled>Назад</button>
+                <button id="nextBtn">Далее</button>
+            </div>
+        </div>
+        
+        <!-- Вопрос 2 -->
+        <div class="question-container" id="question2">
+            <div class="question-number">Вопрос 2</div>
+            <div class="question-text">Как часто вы ходите в кино?</div>
+            <div class="options">
+                <label class="option">
+                    <input type="radio" name="q2" value="weekly">
+                    <span>Раз в неделю</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="monthly">
+                    <span>Раз в месяц</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="rarely">
+                    <span>Раз в несколько месяцев</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="never">
+                    <span>Практически никогда</span>
+                </label>
+            </div>
+            <div class="button-container">
+                <button id="prevBtn2">Назад</button>
+                <button id="nextBtn2">Далее</button>
+            </div>
+        </div>
+        
+        <!-- Вопрос 3 -->
+        <div class="question-container" id="question3">
+            <div class="question-number">Вопрос 3</div>
+            <div class="question-text">Вы предпочитаете смотреть фильмы дома или в кинотеатре?</div>
+            <div class="options">
+                <label class="option">
+                    <input type="radio" name="q3" value="cinema">
+                    <span>В кинотеатре</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="home">
+                    <span>Дома</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="both">
+                    <span>И там и там</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="no-preference">
+                    <span>Не важно где</span>
+                </label>
+            </div>
+            <div class="button-container">
+                <button id="prevBtn3">Назад</button>
+                <button id="nextBtn3">Далее</button>
+            </div>
+        </div>
+        
+        <!-- Вопрос 4 -->
+        <div class="question-container" id="question4">
+            <div class="question-number">Вопрос 4</div>
+            <div class="question-text">Какой продолжительности фильмы вы предпочитаете?</div>
+            <div class="options">
+                <label class="option">
+                    <input type="radio" name="q4" value="short">
+                    <span>До 1.5 часов</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="medium">
+                    <span>1.5-2.5 часа</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="long">
+                    <span>Более 2.5 часов</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="no-matter">
+                    <span>Не важно</span>
+                </label>
+            </div>
+            <div class="button-container">
+                <button id="prevBtn4">Назад</button>
+                <button id="nextBtn4">Далее</button>
+            </div>
+        </div>
+        
+        <!-- Вопрос 5 -->
+        <div class="question-container" id="question5">
+            <div class="question-number">Вопрос 5</div>
+            <div class="question-text">Что для вас важнее в фильме?</div>
+            <div class="options">
+                <label class="option">
+                    <input type="radio" name="q5" value="plot">
+                    <span>Сюжет</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="actors">
+                    <span>Актерский состав</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="visuals">
+                    <span>Визуальные эффекты</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="music">
+                    <span>Музыка и звук</span>
+                </label>
+            </div>
+            <div class="button-container">
+                <button id="prevBtn5">Назад</button>
+                <button id="finishBtn">Завершить опрос</button>
+            </div>
+        </div>
+        
+        <!-- Результаты -->
+        <div class="result-container" id="resultContainer">
+            <h2>Спасибо за участие в опросе!</h2>
+            <p>Ваши ответы были сохранены. Вот что вы ответили:</p>
+            
+            <div class="answers-summary" id="answersSummary">
+                <!-- Сюда будут добавлены ответы -->
+            </div>
+            
+            <button class="restart-btn" id="restartBtn">Пройти опрос заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Текущий вопрос
+        let currentQuestion = 1;
+        const totalQuestions = 5;
+        
+        // Ответы пользователя
+        const userAnswers = {};
+        
+        // Обновление прогресс-бара
+        function updateProgressBar() {
+            const progressPercent = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `Вопрос ${currentQuestion} из ${totalQuestions}`;
+        }
+        
+        // Переход к вопросу
+        function goToQuestion(questionNumber) {
+            // Скрыть все вопросы
+            document.querySelectorAll('.question-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Показать нужный вопрос
+            document.getElementById(`question${questionNumber}`).classList.add('active');
+            
+            // Обновить текущий вопрос
+            currentQuestion = questionNumber;
+            
+            // Обновить прогресс-бар
+            updateProgressBar();
+            
+            // Обновить состояние кнопок
+            updateButtons();
+            
+            // Восстановить выбранный вариант, если он есть
+            restoreSelectedOption(questionNumber);
+        }
+        
+        // Восстановить выбранный вариант для вопроса
+        function restoreSelectedOption(questionNumber) {
+            const questionKey = `q${questionNumber}`;
+            if (userAnswers[questionKey]) {
+                const selectedValue = userAnswers[questionKey];
+                const radioInput = document.querySelector(`input[name="${questionKey}"][value="${selectedValue}"]`);
+                if (radioInput) {
+                    radioInput.checked = true;
+                    // Найти родительский элемент label и добавить класс selected
+                    const parentLabel = radioInput.closest('.option');
+                    if (parentLabel) {
+                        // Убрать selected у всех вариантов
+                        document.querySelectorAll(`#question${questionNumber} .option`).forEach(option => {
+                            option.classList.remove('selected');
+                        });
+                        // Добавить selected к выбранному
+                        parentLabel.classList.add('selected');
+                    }
+                }
+            }
+        }
+        
+        // Обновить состояние кнопок
+        function updateButtons() {
+            // Кнопка "Назад" должна быть отключена на первом вопросе
+            const prevButtons = document.querySelectorAll('[id^="prevBtn"]');
+            prevButtons.forEach(button => {
+                button.disabled = currentQuestion === 1;
+            });
+        }
+        
+        // Сохранить ответ
+        function saveAnswer(questionNumber) {
+            const questionKey = `q${questionNumber}`;
+            const selectedRadio = document.querySelector(`input[name="${questionKey}"]:checked`);
+            
+            if (selectedRadio) {
+                userAnswers[questionKey] = selectedRadio.value;
+                return true;
+            } else {
+                return false;
+            }
+        }
+        
+        // Показать результаты
+        function showResults() {
+            // Сохранить ответ на последний вопрос
+            if (!saveAnswer(5)) {
+                alert("Пожалуйста, выберите ответ на последний вопрос!");
+                return;
+            }
+            
+            // Скрыть все вопросы
+            document.querySelectorAll('.question-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Показать результаты
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            // Заполнить сводку ответов
+            const summaryContainer = document.getElementById('answersSummary');
+            summaryContainer.innerHTML = '';
+            
+            // Тексты вопросов и вариантов ответов
+            const questions = {
+                q1: {
+                    question: "Какой жанр фильмов вы предпочитаете?",
+                    options: {
+                        comedy: "Комедия",
+                        drama: "Драма",
+                        action: "Боевик",
+                        fantasy: "Фэнтези"
+                    }
+                },
+                q2: {
+                    question: "Как часто вы ходите в кино?",
+                    options: {
+                        weekly: "Раз в неделю",
+                        monthly: "Раз в месяц",
+                        rarely: "Раз в несколько месяцев",
+                        never: "Практически никогда"
+                    }
+                },
+                q3: {
+                    question: "Вы предпочитаете смотреть фильмы дома или в кинотеатре?",
+                    options: {
+                        cinema: "В кинотеатре",
+                        home: "Дома",
+                        both: "И там и там",
+                        no-preference: "Не важно где"
+                    }
+                },
+                q4: {
+                    question: "Какой продолжительности фильмы вы предпочитаете?",
+                    options: {
+                        short: "До 1.5 часов",
+                        medium: "1.5-2.5 часа",
+                        long: "Более 2.5 часов",
+                        no-matter: "Не важно"
+                    }
+                },
+                q5: {
+                    question: "Что для вас важнее в фильме?",
+                    options: {
+                        plot: "Сюжет",
+                        actors: "Актерский состав",
+                        visuals: "Визуальные эффекты",
+                        music: "Музыка и звук"
+                    }
+                }
+            };
+            
+            // Добавить каждый ответ в сводку
+            for (let i = 1; i <= totalQuestions; i++) {
+                const questionKey = `q${i}`;
+                const answerKey = userAnswers[questionKey];
+                
+                if (answerKey && questions[questionKey]) {
+                    const answerItem = document.createElement('div');
+                    answerItem.className = 'answer-item';
+                    
+                    const questionText = document.createElement('div');
+                    questionText.style.fontWeight = '600';
+                    questionText.style.marginBottom = '5px';
+                    questionText.textContent = questions[questionKey].question;
+                    
+                    const answerText = document.createElement('div');
+                    answerText.textContent = `Ваш ответ: ${questions[questionKey].options[answerKey]}`;
+                    answerText.style.color = '#3498db';
+                    
+                    answerItem.appendChild(questionText);
+                    answerItem.appendChild(answerText);
+                    summaryContainer.appendChild(answerItem);
+                }
+            }
+        }
+        
+        // Начать опрос заново
+        function restartSurvey() {
+            // Сбросить ответы
+            for (let key in userAnswers) {
+                delete userAnswers[key];
+            }
+            
+            // Сбросить выбор в радиокнопках
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // Сбросить выделение вариантов
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Скрыть результаты
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            // Вернуться к первому вопросу
+            goToQuestion(1);
+        }
+        
+        // Инициализация событий при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация прогресс-бара
+            updateProgressBar();
+            
+            // Добавить обработчики кликов на варианты ответов
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Найти радиокнопку внутри этого option
+                    const radioInput = this.querySelector('input[type="radio"]');
+                    if (radioInput) {
+                        // Снять выделение со всех вариантов в этом вопросе
+                        const questionId = this.closest('.question-container').id;
+                        document.querySelectorAll(`#${questionId} .option`).forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        
+                        // Выделить текущий вариант
+                        this.classList.add('selected');
+                        
+                        // Установить радиокнопку как выбранную
+                        radioInput.checked = true;
+                    }
+                });
+            });
+            
+            // Обработчики кнопок навигации
+            document.getElementById('nextBtn').addEventListener('click', function() {
+                if (saveAnswer(1)) {
+                    goToQuestion(2);
+                } else {
+                    alert("Пожалуйста, выберите вариант ответа!");
+                }
+            });
+            
+            document.getElementById('nextBtn2').addEventListener('click', function() {
+                if (saveAnswer(2)) {
+                    goToQuestion(3);
+                } else {
+                    alert("Пожалуйста, выберите вариант ответа!");
+                }
+            });
+            
+            document.getElementById('nextBtn3').addEventListener('click', function() {
+                if (saveAnswer(3)) {
+                    goToQuestion(4);
+                } else {
+                    alert("Пожалуйста, выберите вариант ответа!");
+                }
+            });
+            
+            document.getElementById('nextBtn4').addEventListener('click', function() {
+                if (saveAnswer(4)) {
+                    goToQuestion(5);
+                } else {
+                    alert("Пожалуйста, выберите вариант ответа!");
+                }
+            });
+            
+            document.getElementById('finishBtn').addEventListener('click', showResults);
+            
+            // Обработчики кнопок "Назад"
+            document.getElementById('prevBtn2').addEventListener('click', function() {
+                goToQuestion(1);
+            });
+            
+            document.getElementById('prevBtn3').addEventListener('click', function() {
+                goToQuestion(2);
+            });
+            
+            document.getElementById('prevBtn4').addEventListener('click', function() {
+                goToQuestion(3);
+            });
+            
+            document.getElementById('prevBtn5').addEventListener('click', function() {
+                goToQuestion(4);
+            });
+            
+            // Обработчик кнопки перезапуска опроса
+            document.getElementById('restartBtn').addEventListener('click', restartSurvey);
+        });
+    </script>
+</body>
+</html>
